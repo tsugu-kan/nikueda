@@ -1185,12 +1185,17 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     const j = d.join(""); return j.length === 6 ? ymd(j) : "";
   }
   // AIが読んだラベルと、同じ写真のバーコードを合わせる（kg・商品コード・番号はバーコードを優先）
+  // 部位名から「黒毛和種」「和牛」「メス」などを外す（例：和牛内ヒラ → 内ヒラ）
+  const cleanPart = (p) => String(p || "").replace(/^(\s*(黒毛和種|交雑種|ホルスタイン種?|国産牛|和牛|牛)\s*)+/, "").replace(/\s*(メス|オス|去勢)\s*$/, "").trim();
   function mergeAi(labels, bottoms) {
     const left = bottoms.slice(), boxes = [];
     let unread = 0;
     for (const l of labels || []) {
       const ind = /^\d{10}$/.test(l.no || "") ? l.no : "";
+      l.part = cleanPart(l.part); l.origin = String(l.origin || "").replace(/産$/, "");
       let i = l.serial ? left.findIndex((b) => b.serial === l.serial) : -1;
+      // ラベル番号が合わない時は、同じ個体識別番号で重さが近いバーコードと合わせる
+      if (i < 0 && l.kg > 0) { const near = left.map((b, j) => [j, Math.abs(b.kg - l.kg)]).filter(([j, d]) => d <= 0.1 && (!ind || !left[j].ind || left[j].ind === ind)).sort((x, y) => x[1] - y[1]); if (near.length) i = near[0][0]; }
       if (i < 0 && !l.serial && labels.length === 1 && left.length === 1) i = 0;
       if (i >= 0) {
         const b = left.splice(i, 1)[0];
