@@ -60,7 +60,7 @@ h1 span { color: var(--accent); }
 .status { font-size: .8rem; color: var(--muted); }
 h2 { font-size: .78rem; letter-spacing: .12em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
 
-.totals { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.totals { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
 .totals div { padding: 10px 4px; display: grid; gap: 2px; min-width: 0; }
 .totals div + div { border-left: 1px solid var(--line); padding-left: 12px; }
 .totals small { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
@@ -125,6 +125,72 @@ button { font: inherit; cursor: pointer; border-radius: 6px; }
 label.ghost { cursor: pointer; border-radius: 6px; }
 .toolbar { border-top: 1px solid var(--line); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
 
+/* ラベル読み取り */
+.scan-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.scan-btn { background: var(--ink); color: var(--bg); border: 0; padding: 14px 8px; font-weight: 700; font-size: 1rem; letter-spacing: .04em; border-radius: 8px; }
+.scan-btn.alt { background: var(--surface); color: var(--ink); border: 1.5px solid var(--ink); }
+.scan-note { font-size: .78rem; color: var(--muted); margin: -6px 0 14px; }
+.sheet { position: fixed; inset: 0; z-index: 50; background: #0d0a0a; color: #f3eceb; display: flex; flex-direction: column; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sheet-head b { font-size: 1.05rem; letter-spacing: .04em; }
+.sheet-close { background: #f3eceb; color: #0d0a0a; border: 0; padding: 10px 18px; font-weight: 700; }
+.viewfinder { position: relative; border-radius: 10px; overflow: hidden; background: #000; flex: 0 0 auto; }
+.viewfinder video { display: block; width: 100%; max-height: 52vh; object-fit: cover; }
+.viewfinder .guide { position: absolute; inset: 12% 6%; border: 2px solid rgba(255,255,255,.7); border-radius: 8px; pointer-events: none; }
+.viewfinder.hit .guide { border-color: #6bd18a; box-shadow: 0 0 0 4px rgba(107,209,138,.35); }
+.scan-status { font-size: .92rem; min-height: 1.5em; margin: 0; }
+.scan-date { font-size: .8rem; color: #b9adab; margin: 0; }
+.scan-log { flex: 1 1 auto; overflow-y: auto; display: grid; gap: 6px; align-content: start; margin: 0; padding: 0; list-style: none; }
+.scan-log li { background: #1f1819; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; }
+.scan-log li.undone { opacity: .45; text-decoration: line-through; }
+.scan-log button { background: transparent; color: #f3eceb; border: 1px solid #5a4b4d; padding: 6px 10px; font-size: .8rem; flex: 0 0 auto; }
+.modal { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.modal .panel { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; display: grid; gap: 12px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.modal h3 { margin: 0; font-size: 1.05rem; }
+.modal p { margin: 0; font-size: .85rem; color: var(--muted); }
+.modal .presets { grid-template-columns: repeat(3, 1fr); }
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--bg);
+  border-radius: 10px; padding: 10px 12px 10px 16px; display: flex; gap: 12px; align-items: center; max-width: calc(100vw - 24px); font-size: .88rem; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.toast button { background: transparent; color: var(--bg); border: 1px solid currentColor; padding: 6px 10px; font-size: .8rem; flex: 0 0 auto; }
+.edit { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 6px 10px; font-size: .8rem; }
+.item.editing { border-color: var(--accent); }
+.form-btns { display: flex; gap: 8px; }
+.price-in { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; flex-wrap: wrap; }
+.price-in input { width: 9em; padding: 7px 8px; font-family: var(--font-num); }
+.price-in small { color: var(--accent); font-size: .75rem; font-weight: 700; }
+.price-in button { background: var(--accent); color: #fff; border: 0; padding: 7px 12px; font-size: .82rem; font-weight: 700; }
+.nums .noprice { color: var(--accent); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tabs button { background: var(--surface); border: 0; border-radius: 0; padding: 12px; font-weight: 700; font-size: 1rem; color: var(--muted); letter-spacing: .08em; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.view { display: grid; gap: 20px; }
+.manual { border-top: 1px solid var(--line); padding-top: 12px; }
+.manual summary { cursor: pointer; font-size: .85rem; color: var(--muted); font-weight: 700; padding: 4px 0 10px; }
+.check { font-size: .72rem; font-weight: 700; color: #fff; background: var(--sample); border-radius: 4px; padding: 1px 6px; }
+.stock-totals { grid-template-columns: repeat(3, 1fr) !important; }
+.stock-totals .final b { color: var(--accent); }
+.stock-totals div:nth-child(3) { border-top: 0 !important; border-left: 1px solid var(--line) !important; padding-left: 12px !important; }
+.stock-warn { margin: -8px 0 0; font-size: .82rem; color: var(--sample); }
+.stock-q { font-size: 1.3rem; letter-spacing: .1em; text-align: center; margin-bottom: 12px; }
+.ind-group { display: grid; gap: 8px; margin-top: 12px; }
+.ind-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; flex-wrap: wrap; }
+.ind-head b { font-family: var(--font-num); font-size: 1rem; }
+.ind-head span { font-size: .82rem; color: var(--muted); }
+.srow { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.srow .s-top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.srow .s-meta { font-size: .8rem; color: var(--muted); font-family: var(--font-num); }
+.srow .s-in { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.srow .s-in input { width: 7.5em; font-family: var(--font-num); font-size: 1.05rem; padding: 8px; }
+.srow .s-amt { font-family: var(--font-num); font-weight: 600; }
+.srow.done { border-color: var(--accent); }
+.done-row { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.done-row span:last-child { font-family: var(--font-num); white-space: nowrap; }
+.stock-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.ghost.confirm { background: var(--accent); border-color: var(--accent); color: #fff; }
+.label-no { font-family: var(--font-num); font-size: .72rem; color: var(--muted); }
+
 @media (max-width: 520px) {
   form { grid-template-columns: repeat(2, 1fr); }
   .f-date, .f-name, .f-origin { grid-column: 1 / -1; }
@@ -132,10 +198,26 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   .f-kg, .f-qty { grid-column: span 1; }
   .f-price { grid-column: 1 / -1; }
   .presets { grid-template-columns: repeat(3, 1fr); }
+  .totals { grid-template-columns: repeat(2, 1fr); }
+  .totals div:nth-child(3) { border-left: 0; padding-left: 4px; border-top: 1px solid var(--line); }
+  .totals div:nth-child(4) { border-top: 1px solid var(--line); }
   .totals b { font-size: 1.05rem; }
   .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { .item { transition: border-color .15s; } .item:hover { border-color: var(--muted); } }
+/* 端末間の共有 */
+.head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.status.warn { color: var(--accent); font-weight: 700; }
+.status.ok::before { content: "● "; color: #3c8a4f; }
+.modal .f { display: grid; gap: 4px; }
+.modal .f label { font-size: .75rem; color: var(--muted); font-weight: 500; }
+.check-row { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem; }
+.check-row input { width: auto; margin-top: .3em; flex: none; }
+.modal .msg { min-height: 1.2em; }
+.lock { background: var(--bg); align-items: center; z-index: 70; }
+.lock .panel { max-width: 420px; }
+.lock h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; }
+@media (min-width: 700px) { .modal:not(.lock) { align-items: center; } }
 </style>
 
 </head>
@@ -143,17 +225,32 @@ label.ghost { cursor: pointer; border-radius: 6px; }
 <div class="wrap">
   <header>
     <h1>肉枝<span>管理表</span></h1>
-    <div class="status" id="status">読み込み中…</div>
+    <div class="head-right"><div class="status" id="status" role="status">読み込み中…</div><button type="button" class="ghost" id="syncBtn">共有の設定</button></div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="画面の切り替え">
+    <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="viewIn">入庫</button>
+    <button type="button" role="tab" id="tabStock" aria-selected="false" aria-controls="viewStock">棚卸し</button>
+  </nav>
+
+  <div class="view" id="viewIn" role="tabpanel" aria-labelledby="tabIn">
   <section class="totals" aria-label="表示中の集計">
     <div><small>件数</small><b id="tCount">–</b></div>
     <div><small>合計 kg</small><b id="tKg">–</b></div>
     <div><small>合計金額</small><b id="tAmt">–</b></div>
+    <div><small>単価未入力</small><b id="tNoPrice">–</b></div>
   </section>
 
   <section class="panel">
     <h2>入庫を登録</h2>
+    <div class="scan-btns">
+      <button type="button" class="scan-btn" id="scanCam">カメラで読み取り</button>
+      <button type="button" class="scan-btn alt" id="scanPhoto">写真から読み取り</button>
+      <input id="photoInput" type="file" accept="image/*" multiple hidden>
+    </div>
+    <p class="scan-note">箱ラベルのバーコードを読むだけで登録します。入庫日は読み取った日です。部位・産地が分からない箱は「要確認」になり、あとで編集できます。</p>
+    <details class="manual" id="manualBox">
+    <summary id="manualSummary">手入力で登録・編集する</summary>
     <form id="addForm" autocomplete="off">
       <div class="f kind-field">
         <span class="kind-label" id="kindLabel">種類</span>
@@ -168,17 +265,21 @@ label.ghost { cursor: pointer; border-radius: 6px; }
       </div>
       <div class="f f-date"><label for="fDate">入庫日</label><input id="fDate" type="date" required></div>
       <div class="f f-name"><label for="fName">品名</label><input id="fName" list="nameList" placeholder="例：ロイン、半丸"></div>
-      <div class="f f-no"><label for="fNo">番号</label><input id="fNo" class="num" placeholder="例：1234"></div>
+      <div class="f f-no"><label for="fNo">番号</label><input id="fNo" class="num" placeholder="例：1628381748"></div>
       <div class="f f-origin"><label for="fOrigin">産地</label><input id="fOrigin" list="originList" placeholder="例：鹿児島県"></div>
       <div class="f f-kg"><label for="fKg">kg</label><input id="fKg" class="num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required></div>
       <div class="f f-qty"><label for="fQty">数量（本・枚）</label><input id="fQty" class="num" type="number" inputmode="numeric" step="1" min="0" placeholder="任意"></div>
-      <div class="f f-price"><label for="fPrice">単価（円/kg）</label><input id="fPrice" class="num" type="number" inputmode="numeric" step="1" min="0" placeholder="0" required></div>
+      <div class="f f-price"><label for="fPrice">単価（円/kg）</label><input id="fPrice" class="num" type="number" inputmode="numeric" step="1" min="0" placeholder="あとで入力も可"></div>
       <div class="form-foot">
         <div class="preview">金額 <b id="pAmt">¥0</b></div>
-        <button class="btn" id="addBtn" type="submit">登録</button>
+        <span class="form-btns">
+          <button class="ghost" id="cancelEdit" type="button" hidden>やめる</button>
+          <button class="btn" id="addBtn" type="submit">登録</button>
+        </span>
       </div>
       <p class="msg" id="formMsg" role="status"></p>
     </form>
+    </details>
     <datalist id="nameList"></datalist>
     <datalist id="originList"></datalist>
   </section>
@@ -193,15 +294,38 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     <input id="q" type="search" placeholder="品名・産地・番号で検索" aria-label="検索">
     <div class="chips" id="kindChips" aria-label="種類で絞り込み"></div>
     <div class="chips" id="chips" aria-label="産地で絞り込み"></div>
+    <div class="chips"><button type="button" class="chip" id="noPriceChip" aria-pressed="false">単価未入力だけ表示</button><button type="button" class="chip" id="checkChip" aria-pressed="false">要確認だけ表示</button></div>
   </section>
 
 
   <section id="list" aria-live="polite">
     <div class="empty">入庫データを読み込んでいます。</div>
   </section>
+  </div>
+
+  <div class="view" id="viewStock" role="tabpanel" aria-labelledby="tabStock" hidden>
+    <section class="totals stock-totals" aria-label="棚卸しの合計">
+      <div><small>棚卸し入力済み</small><b id="sCount">–</b></div>
+      <div><small>合計 kg</small><b id="sKg">–</b></div>
+      <div class="final"><small>最終合計金額</small><b id="sAmt">–</b></div>
+    </section>
+    <p class="stock-warn" id="sWarn" hidden></p>
+    <section class="panel">
+      <h2>個体識別番号で探す</h2>
+      <input id="sq" class="num stock-q" type="search" inputmode="numeric" placeholder="下4桁を入力（例：1748）" aria-label="個体識別番号の下4桁">
+      <div id="stockResults" aria-live="polite"></div>
+    </section>
+    <section class="panel">
+      <h2>棚卸し済みの一覧</h2>
+      <div id="stockDone"></div>
+      <div class="stock-foot">
+        <button type="button" class="ghost" id="stockClear">棚卸しの数値をすべて消す</button>
+      </div>
+    </section>
+  </div>
 
   <footer class="toolbar">
-    <span>データはこの端末に保存されます。機種変更の前にCSVで書き出してください。</span>
+    <span id="storeNote">データはこの端末に保存されます。機種変更の前にCSVで書き出してください。</span>
     <span class="tb-btns">
       <button class="ghost" id="exportCsv" type="button">表示中の月をCSV書き出し</button>
       <label class="ghost" for="importCsv">CSV読み込み</label>
@@ -210,6 +334,51 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   </footer>
 </div>
 
+<div class="sheet" id="scanSheet" hidden role="dialog" aria-modal="true" aria-label="ラベル読み取り">
+  <div class="sheet-head">
+    <b>ラベル読み取り</b>
+    <button type="button" class="sheet-close" id="scanClose">閉じる</button>
+  </div>
+  <div class="viewfinder" id="viewfinder"><video id="scanVideo" playsinline muted autoplay></video><div class="guide"></div></div>
+  <p class="scan-status" id="scanStatus" role="status">カメラを起動しています…</p>
+  <p class="scan-date" id="scanDate"></p>
+  <ul class="scan-log" id="scanLog"></ul>
+</div>
+
+
+<div class="modal" id="syncModal" hidden role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="panel">
+    <h3 id="syncTitle">端末間の共有（Googleスプレッドシート）</h3>
+    <p>設定手順で控えた「ウェブアプリのURL」と、決めた合言葉を入れてください。この端末のデータは、つないだときに自動でスプレッドシートへ移ります。</p>
+    <div class="f"><label for="gUrl">ウェブアプリのURL</label><input id="gUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="f"><label for="gPass">合言葉</label><input id="gPass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
+    <label class="check-row"><input type="checkbox" id="gRemember" checked><span>この端末で合言葉を覚える（自分だけが使う端末向け。外すと、開くたびに合言葉を聞きます）</span></label>
+    <p class="msg" id="gMsg" role="status"></p>
+    <div class="modal-foot">
+      <button type="button" class="ghost" id="gOff" hidden>この端末の共有をやめる</button>
+      <button type="button" class="ghost" id="gCancel">閉じる</button>
+      <button type="button" class="btn" id="gSave">つないで保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal lock" id="lockScreen" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="panel">
+    <h3 id="lockTitle">肉枝管理表</h3>
+    <p>共有データを開くには合言葉を入れてください。</p>
+    <div class="f"><label for="lPass">合言葉</label><input id="lPass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
+    <label class="check-row"><input type="checkbox" id="lRemember"><span>この端末で覚える</span></label>
+    <p class="msg" id="lMsg" role="status"></p>
+    <div class="modal-foot">
+      <button type="button" class="ghost" id="lSettings">設定を開く</button>
+      <button type="button" class="btn" id="lOk">開く</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="toastUndo">取り消し</button></div>
+
+<script src="zxing-reader.js" defer></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -226,6 +395,17 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   let kind = "";
   const KINDS = ["萬野和牛", "豚", "ホルス", "タン", "ハラミ", "ホルモン"];
   let pendingDel = null, pendingTimer = null;
+  let noPriceOnly = false, checkOnly = false;
+  // 部位・産地・個体識別番号のどれかが空なら要確認
+  const needsCheck = (r) => !!r.gtin && (!r.name || !r.origin || !r.no);
+  const checkWhat = (r) => [!r.name && "部位", !r.origin && "産地", !r.no && "番号"].filter(Boolean).join("・");
+  let editingId = null;
+  // 読み取りで覚える内容：商品コード→種類・部位、個体識別番号→産地
+  const PKEY = "nikueda.products.v1", OKEY = "nikueda.origins.v1";
+  const loadMap = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+  let products = loadMap(PKEY), origins = loadMap(OKEY);
+  const saveMaps = (quiet) => { try { localStorage.setItem(PKEY, JSON.stringify(products)); localStorage.setItem(OKEY, JSON.stringify(origins)); } catch (e) {} if (!quiet) scheduleSync(); };
+  const hasPrice = (r) => (r.price || 0) > 0;
 
   $("fDate").value = today();
 
@@ -266,6 +446,8 @@ label.ghost { cursor: pointer; border-radius: 6px; }
       if (month && !(r.date || "").startsWith(month)) return false;
       if (kindFilter && r.kind !== kindFilter) return false;
       if (originFilter && r.origin !== originFilter) return false;
+      if (noPriceOnly && hasPrice(r)) return false;
+      if (checkOnly && !needsCheck(r)) return false;
       if (!q) return true;
       return [r.kind, r.name, r.origin, r.no].some((v) => (v || "").toLowerCase().includes(q));
     });
@@ -276,9 +458,17 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     const list = filtered();
     const sumKg = list.reduce((a, r) => a + (r.kg || 0), 0);
     const sumAmt = list.reduce((a, r) => a + (r.kg || 0) * (r.price || 0), 0);
+    const noPrice = list.filter((r) => !hasPrice(r)).length;
     $("tCount").textContent = list.length + " 本";
     $("tKg").textContent = kgf(sumKg);
     $("tAmt").textContent = yen(sumAmt);
+    $("tNoPrice").textContent = noPrice + " 件";
+    $("noPriceChip").setAttribute("aria-pressed", String(noPriceOnly));
+    const nCheck = rows.filter(needsCheck).length;
+    $("checkChip").textContent = `要確認だけ表示（${nCheck}）`;
+    $("checkChip").hidden = !nCheck && !checkOnly;
+    $("checkChip").setAttribute("aria-pressed", String(checkOnly));
+    renderStock();
 
     // datalists & chips
     const origins = [...new Set(rows.map((r) => r.origin).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
@@ -306,7 +496,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
 
     const box = $("list");
     if (!rows.length) {
-      box.innerHTML = '<div class="empty">まだ入庫がありません。上のフォームから最初の枝肉を登録してください。</div>';
+      box.innerHTML = '<div class="empty">まだ入庫がありません。上の「カメラで読み取り」か「写真から読み取り」で箱ラベルを読んでください。</div>';
       return;
     }
     if (!list.length) {
@@ -321,20 +511,26 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     for (const [date, items] of groups) {
       const g = document.createElement("div"); g.className = "group";
       const gk = items.reduce((a, r) => a + r.kg, 0);
+      const ga = items.reduce((a, r) => a + r.kg * (r.price || 0), 0);
+      const gn = items.filter((r) => !hasPrice(r)).length;
       const head = document.createElement("div"); head.className = "group-head";
       const t = document.createElement("time"); t.dateTime = date; t.textContent = fmtDate(date);
-      const s = document.createElement("span"); s.textContent = `${items.length}本 / ${kgf(gk)} kg`;
+      const s = document.createElement("span"); s.textContent = `${items.length}本 / ${kgf(gk)} kg / ${yen(ga)}${gn ? `（単価未入力${gn}）` : ""}`;
       head.append(t, s); g.append(head);
       for (const r of items) {
-        const it = document.createElement("article"); it.className = "item";
+        const it = document.createElement("article"); it.className = "item" + (editingId === r.id ? " editing" : "");
         const top = document.createElement("div"); top.className = "top";
         if (r.kind) { const kd = document.createElement("span"); kd.className = "kind"; kd.textContent = r.kind; top.append(kd); }
         const nm = document.createElement("span"); nm.className = "name"; nm.textContent = r.name || (r.kind ? "" : "（品名なし）");
         if (nm.textContent) top.append(nm);
         if (r.no) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "No." + r.no; top.append(tg); }
         if (r.origin) { const og = document.createElement("span"); og.className = "origin"; og.textContent = r.origin; top.append(og); }
+        if (needsCheck(r)) { const ck = document.createElement("span"); ck.className = "check"; ck.textContent = "要確認：" + checkWhat(r); top.append(ck); }
         const nums = document.createElement("div"); nums.className = "nums";
-        nums.innerHTML = `<span><em>重量</em>${kgf(r.kg)} kg</span>${r.qty ? `<span><em>数量</em>${r.qty}</span>` : ""}<span><em>単価</em>${yen(r.price)}</span><span class="amt"><em>金額</em>${yen(r.kg * r.price)}</span>`;
+        nums.innerHTML = `<span><em>重量</em>${kgf(r.kg)} kg</span>${r.qty ? `<span><em>数量</em>${r.qty}</span>` : ""}` +
+          (hasPrice(r) ? `<span><em>単価</em>${yen(r.price)}</span><span class="amt"><em>金額</em>${yen(r.kg * r.price)}</span>` : `<span class="noprice"><em>単価</em>未入力</span>`) +
+          (r.stockKg > 0 ? `<span><em>棚卸</em>${kgf(r.stockKg)} kg</span>` : "") +
+          (r.serial ? `<span class="label-no">ラベル ${r.serial}</span>` : "");
         const act = document.createElement("div"); act.className = "actions";
         const del = document.createElement("button"); del.type = "button"; del.className = "del";
         const armed = pendingDel === r.id;
@@ -342,8 +538,28 @@ label.ghost { cursor: pointer; border-radius: 6px; }
         del.textContent = armed ? "本当に削除" : "削除";
         del.setAttribute("aria-label", `${r.kind || ""} ${r.name}${r.no ? " No." + r.no : ""} を削除`);
         del.onclick = () => onDelete(r.id);
-        act.append(del);
+        const ed = document.createElement("button"); ed.type = "button"; ed.className = "edit"; ed.textContent = "編集";
+        ed.setAttribute("aria-label", `${r.kind || ""} ${r.name}${r.no ? " No." + r.no : ""} を編集`);
+        ed.onclick = () => startEdit(r.id);
+        act.append(ed, del);
         it.append(top, act, nums);
+        if (!hasPrice(r)) {
+          // 単価をあとから入力する欄
+          const pf = document.createElement("form"); pf.className = "price-in";
+          const pi = document.createElement("input"); pi.type = "number"; pi.inputMode = "numeric"; pi.min = "0"; pi.step = "1"; pi.placeholder = "単価 円/kg";
+          pi.setAttribute("aria-label", `${r.name || r.kind} ${kgf(r.kg)}kg の単価`);
+          const pb = document.createElement("button"); pb.type = "submit"; pb.textContent = "単価を入れる";
+          const pm = document.createElement("small");
+          pi.oninput = () => { const v = parseFloat(pi.value); pm.textContent = v > 0 ? "金額 " + yen(r.kg * v) : ""; };
+          pf.onsubmit = (e) => {
+            e.preventDefault();
+            const v = parseFloat(pi.value);
+            if (!(v > 0)) { pm.textContent = "単価を入力してください"; return; }
+            r.price = v; save(); render();
+          };
+          pf.append(pi, pb, pm);
+          it.append(pf);
+        }
         g.append(it);
       }
       wrapper.append(g);
@@ -381,17 +597,246 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(rows)); $("status").textContent = `この端末に保存済み（${rows.length}件）`; return true; }
+    stampChanges();
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); }
     catch (e) { $("status").textContent = "保存できませんでした。ブラウザのプライベートモードを解除してください。"; return false; }
+    updateStatus(); scheduleSync();
+    return true;
   }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+  // ===== 端末間の共有（Googleスプレッドシート＋Apps Script） =====
+  // 合言葉はスプレッドシート側（スクリプト プロパティ）で確かめます。ここには書きません。
+  const SKEY = "nikueda.sync.v1", PASS_S = "nikueda.pass";
+  const CANON_KEYS = ["id", "date", "kind", "name", "no", "origin", "kg", "qty", "price", "serial", "gtin", "proc", "stockKg", "stockAt", "createdAt"];
+  const NUM_KEYS = new Set(["kg", "qty", "price", "stockKg", "createdAt"]);
+  const canon = (r) => JSON.stringify(CANON_KEYS.map((k) => NUM_KEYS.has(k) ? (Number(r[k]) || 0) : String(r[k] ?? "")));
+  const URL_RE = /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/;
+  function loadSync() {
+    try { const v = JSON.parse(localStorage.getItem(SKEY) || "null"); if (v && typeof v === "object") return { url: "", remember: true, pass: "", base: {}, mbase: { p: {}, o: {} }, dels: [], last: 0, ...v }; } catch (e) {}
+    return { url: "", remember: true, pass: "", base: {}, mbase: { p: {}, o: {} }, dels: [], last: 0 };
+  }
+  let sync = loadSync();
+  let known = {};              // 最後に保存したときの各行の中身（変更の検出用）
+  let syncing = false, again = false, syncTimer = null, syncErr = "", needRender = false;
+  const persistSync = () => { try { localStorage.setItem(SKEY, JSON.stringify(sync)); } catch (e) {} };
+  const shared = () => !!sync.url;
+  const getPass = () => sync.remember ? (sync.pass || "") : (sessionStorage.getItem(PASS_S) || "");
+  function setPass(pass, remember) {
+    sync.remember = remember;
+    if (remember) { sync.pass = pass; sessionStorage.removeItem(PASS_S); }
+    else { sync.pass = ""; if (pass) sessionStorage.setItem(PASS_S, pass); else sessionStorage.removeItem(PASS_S); }
+    persistSync();
+  }
+  function resetKnown() { known = {}; rows.forEach((r) => { known[r.id] = canon(r); }); }
+  // 保存のたびに、変わった行に更新日時をつけ、消えた行を「削除」として控える
+  function stampChanges() {
+    const now = Date.now(), ids = new Set();
+    for (const r of rows) {
+      ids.add(r.id);
+      const c = canon(r);
+      if (known[r.id] !== c) { r.updatedAt = now; known[r.id] = c; }
+    }
+    for (const id of Object.keys(known)) {
+      if (!ids.has(id)) { if (shared()) sync.dels.push({ id, at: now }); delete known[id]; }
+    }
+    persistSync();
+  }
+  const diffMap = (cur, base) => { const o = {}; for (const k of Object.keys(cur)) if (JSON.stringify(cur[k]) !== JSON.stringify(base[k])) o[k] = cur[k]; return o; };
+  const pendingRows = () => rows.filter((r) => canon(r) !== sync.base[r.id]);
+  const pendingCount = () => shared() ? pendingRows().length + sync.dels.length + Object.keys(diffMap(products, sync.mbase.p)).length + Object.keys(diffMap(origins, sync.mbase.o)).length : 0;
+  const hhmm = (t) => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+
+  function updateStatus() {
+    const st = $("status");
+    st.classList.remove("warn", "ok");
+    $("syncBtn").textContent = shared() ? "共有の設定" : "共有の設定（未設定）";
+    $("storeNote").textContent = shared()
+      ? "データはGoogleスプレッドシートに保存され、合言葉を知っている端末どうしで共有されます。"
+      : "データはこの端末に保存されます。ほかの端末と共有するには右上の「共有の設定」から。";
+    if (!shared()) { st.textContent = `この端末に保存済み（${rows.length}件）`; return; }
+    const n = pendingCount();
+    if (syncErr) { st.textContent = syncErr + (n ? `（未送信${n}件はこの端末に保存済み）` : ""); st.classList.add("warn"); return; }
+    if (syncing) { st.textContent = "共有データと合わせています…"; return; }
+    if (n) { st.textContent = `未送信${n}件（この端末に保存済み。つながったら自動で送ります）`; st.classList.add("warn"); return; }
+    st.textContent = `共有済み（${rows.length}件` + (sync.last ? `・${hhmm(sync.last)}` : "") + "）";
+    st.classList.add("ok");
+  }
+
+  function scheduleSync(ms = 1200) {
+    if (!shared()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(doSync, ms);
+  }
+
+  async function post(payload) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const res = await fetch(sync.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl.signal, redirect: "follow", cache: "no-store" });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (e) { return { ok: false, error: "not_json" }; }
+    } finally { clearTimeout(t); }
+  }
+  const ERR = {
+    bad_pass: "合言葉が違います",
+    locked: "合言葉の間違いが続いたため、15分ほど止まっています",
+    no_passcode_set: "スプレッドシート側に合言葉（PASSCODE）がまだ登録されていません",
+    not_json: "共有先から返事がありません。URLと、デプロイの「アクセスできるユーザー：全員」を確かめてください",
+    busy: "共有先が混み合っています。少し待って送り直します",
+    offline: "通信できません",
+    server_error: "スプレッドシート側でエラーが出ました。少し待って送り直します",
+  };
+
+  // 入力中の欄を消さないように、入力が終わってから画面を描き直す
+  function safeRender() {
+    const a = document.activeElement;
+    if (a && a.tagName === "INPUT" && a.closest(".item, .srow, .price-in")) { needRender = true; return; }
+    render();
+  }
+  document.addEventListener("focusout", () => {
+    if (!needRender) return;
+    setTimeout(() => { const a = document.activeElement; if (!(a && a.tagName === "INPUT" && a.closest(".item, .srow, .price-in"))) { needRender = false; render(); } }, 0);
+  });
+
+  async function doSync() {
+    clearTimeout(syncTimer);
+    if (!shared()) return;
+    const pass = getPass();
+    if (!pass) { showLock(); return; }
+    if (syncing) { again = true; return; }
+    if (navigator.onLine === false) { syncErr = ERR.offline; updateStatus(); return; }
+    syncing = true; again = false; updateStatus();
+    const sent = pendingRows().map((r) => ({ ...r }));
+    const sentCanon = {}; sent.forEach((r) => { sentCanon[r.id] = canon(r); });
+    const sentDels = sync.dels.slice();
+    const sentP = JSON.parse(JSON.stringify(products)), sentO = JSON.parse(JSON.stringify(origins));
+    let res;
+    try {
+      res = await post({ pass, action: "sync", changes: sent, deletes: sentDels, products: diffMap(products, sync.mbase.p), origins: diffMap(origins, sync.mbase.o) });
+    } catch (e) { res = { ok: false, error: "offline" }; }
+    syncing = false;
+    if (!res || !res.ok || !Array.isArray(res.rows)) {
+      const code = (res && res.error) || "not_json";
+      syncErr = ERR[code] || "共有できませんでした";
+      if (code === "bad_pass") { setPass("", sync.remember); syncErr = ""; showLock(ERR.bad_pass); }
+      if (code === "busy" || code === "server_error") scheduleSync(code === "busy" ? 5000 : 30000);
+      updateStatus(); return;
+    }
+    syncErr = "";
+    const before = JSON.stringify(rows) + JSON.stringify(products) + JSON.stringify(origins);
+    const local = new Map(rows.map((r) => [r.id, r]));
+    const delSet = new Set(sync.dels.map((d) => d.id));
+    const atSend = (r) => r.id in sentCanon ? sentCanon[r.id] : sync.base[r.id];
+    const changedSince = (r) => canon(r) !== atSend(r);   // 送っている間に、この端末で変えた行
+    const next = [], seen = new Set();
+    for (const s of res.rows) {
+      seen.add(s.id);
+      if (delSet.has(s.id)) continue;
+      const l = local.get(s.id);
+      next.push(l && changedSince(l) ? l : s);
+    }
+    for (const l of rows) {
+      if (seen.has(l.id) || delSet.has(l.id)) continue;
+      if (l.id in sentCanon || l.id in sync.base) { if (changedSince(l)) next.push(l); continue; } // 共有側で消えた・重複で除いた行
+      next.push(l); // 送っている間に新しく登録した行
+    }
+    const base = {}; res.rows.forEach((s) => { base[s.id] = canon(s); });
+    sync.base = base;
+    sync.dels = sync.dels.filter((d) => !sentDels.includes(d));
+    sync.mbase = { p: res.products || {}, o: res.origins || {} };
+    products = { ...(res.products || {}), ...diffMap(products, sentP) };
+    origins = { ...(res.origins || {}), ...diffMap(origins, sentO) };
+    rows = next; sortRows(); resetKnown();
+    sync.last = Date.now(); persistSync();
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {}
+    saveMaps(true);
+    if (JSON.stringify(rows) + JSON.stringify(products) + JSON.stringify(origins) !== before) safeRender();
+    updateStatus();
+    if (again || pendingCount()) scheduleSync(again ? 300 : 3000);
+  }
+
+  // 合言葉の入力画面
+  function showLock(msg) {
+    if (!shared() || !$("syncModal").hidden) return;
+    $("lockScreen").hidden = false;
+    $("lMsg").textContent = msg || "";
+    $("lRemember").checked = sync.remember;
+    setTimeout(() => $("lPass").focus(), 50);
+  }
+  async function unlock() {
+    const pass = $("lPass").value;
+    if (!pass) { $("lMsg").textContent = "合言葉を入れてください"; return; }
+    $("lOk").disabled = true; $("lMsg").textContent = "確かめています…";
+    let res;
+    try { res = await post({ pass, action: "check" }); } catch (e) { res = { ok: false, error: "offline" }; }
+    $("lOk").disabled = false;
+    if (!res.ok) { $("lMsg").textContent = ERR[res.error] || "確かめられませんでした"; return; }
+    setPass(pass, $("lRemember").checked);
+    $("lPass").value = ""; $("lockScreen").hidden = true;
+    doSync();
+  }
+  $("lOk").onclick = unlock;
+  $("lPass").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+  $("lSettings").onclick = () => { $("lockScreen").hidden = true; openSettings(); };
+
+  // 共有の設定
+  let offArmed = false;
+  function openSettings() {
+    $("gUrl").value = sync.url; $("gPass").value = ""; $("gRemember").checked = sync.remember;
+    $("gPass").placeholder = shared() && getPass() ? "変えるときだけ入力" : "";
+    $("gMsg").textContent = ""; $("gOff").hidden = !shared(); $("gOff").textContent = "この端末の共有をやめる"; offArmed = false;
+    $("syncModal").hidden = false;
+  }
+  $("syncBtn").onclick = openSettings;
+  $("gCancel").onclick = () => { $("syncModal").hidden = true; if (shared() && !getPass()) showLock(); };
+  $("gSave").onclick = async () => {
+    const url = $("gUrl").value.trim();
+    const pass = $("gPass").value || (url === sync.url ? getPass() : "");
+    if (!URL_RE.test(url)) { $("gMsg").textContent = "URLは https://script.google.com/macros/s/…/exec の形です。デプロイ後に表示されたものをそのまま貼ってください。"; return; }
+    if (!pass) { $("gMsg").textContent = "合言葉を入れてください"; return; }
+    $("gSave").disabled = true; $("gMsg").textContent = "つないでいます…";
+    const prevUrl = sync.url;
+    let res;
+    try { sync.url = url; res = await post({ pass, action: "check" }); } catch (e) { res = { ok: false, error: "offline" }; }
+    sync.url = prevUrl;
+    $("gSave").disabled = false;
+    if (!res.ok) { $("gMsg").textContent = ERR[res.error] || "つなげませんでした"; return; }
+    if (url !== prevUrl) { sync.base = {}; sync.mbase = { p: {}, o: {} }; sync.dels = []; sync.last = 0; } // 新しい保存先には、この端末のデータをすべて送る
+    sync.url = url; setPass(pass, $("gRemember").checked);
+    $("syncModal").hidden = true; syncErr = "";
+    toast(prevUrl ? "共有の設定を更新しました" : "共有をはじめました。この端末のデータを送っています");
+    doSync();
+  };
+  $("gOff").onclick = () => {
+    if (!offArmed) { offArmed = true; $("gOff").textContent = "もう一度押すと、この端末の共有をやめます"; return; }
+    const n = pendingCount();
+    sync = { url: "", remember: true, pass: "", base: {}, mbase: { p: {}, o: {} }, dels: [], last: 0 };
+    sessionStorage.removeItem(PASS_S); persistSync(); syncErr = "";
+    $("syncModal").hidden = true;
+    toast("この端末の共有をやめました。データはこの端末に残っています" + (n ? `（未送信だった${n}件も残っています）` : ""));
+    updateStatus();
+  };
+
+  function startSync() {
+    updateStatus();
+    if (shared()) { if (!getPass()) showLock(); else doSync(); }
+    setInterval(() => { if (document.visibilityState === "visible") doSync(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") doSync(); });
+    window.addEventListener("online", () => { syncErr = ""; doSync(); });
+    window.addEventListener("offline", () => { syncErr = ERR.offline; updateStatus(); });
+    // 合言葉を覚えない端末では、閉じるときに（未送信がなければ）この端末の控えを消す
+    window.addEventListener("pagehide", () => {
+      if (!shared() || sync.remember || pendingCount()) return;
+      try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); localStorage.removeItem(OKEY); } catch (e) {}
+    });
+  }
+
   // CSV
-  const HEAD = ["入庫日", "種類", "品名", "番号", "産地", "kg", "数量", "単価", "金額"];
+  const HEAD = ["入庫日", "種類", "品名", "番号", "産地", "kg", "数量", "単価", "金額", "ラベル番号", "商品コード", "棚卸kg", "棚卸金額"];
   const esc = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   $("exportCsv").onclick = () => {
     const out = month ? rows.filter((r) => (r.date || "").startsWith(month)) : rows;
-    const lines = [HEAD.join(",")].concat(out.map((r) => [r.date, r.kind, r.name, r.no, r.origin, r.kg, r.qty || "", r.price, Math.round(r.kg * r.price)].map(esc).join(",")));
+    const lines = [HEAD.join(",")].concat(out.map((r) => [r.date, r.kind, r.name, r.no, r.origin, r.kg, r.qty || "", hasPrice(r) ? r.price : "", hasPrice(r) ? Math.round(r.kg * r.price) : "", r.serial || "", r.gtin || "", r.stockKg || "", r.stockKg ? Math.round(stockAmt(r)) : ""].map(esc).join(",")));
     const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = month ? `肉枝管理_${month}.csv` : `肉枝管理_全期間_${today()}.csv`;
@@ -418,11 +863,11 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     let cols = ["入庫日", "種類", "品名", "番号", "産地", "kg", "数量", "単価"];
     if (lines.length && lines[0][0].trim() === "入庫日") cols = lines.shift().map((x) => x.trim());
     const at = (l, name) => { const i = cols.indexOf(name); return i < 0 ? "" : (l[i] || "").trim(); };
-    const keyOf = (r) => [r.date, r.kind, r.name, r.no, r.origin, r.kg, r.qty || 0, r.price].join("|");
+    const keyOf = (r) => r.serial ? "label|" + r.serial + "|" + (r.gtin || "") : [r.date, r.kind, r.name, r.no, r.origin, r.kg, r.qty || 0, r.price].join("|");
     const have = new Set(rows.map(keyOf));
     let added = 0;
     for (const l of lines) {
-      const r = { id: uid(), date: at(l, "入庫日").replace(/\//g, "-"), kind: at(l, "種類"), name: at(l, "品名"), no: at(l, "番号"), origin: at(l, "産地"), kg: parseFloat(at(l, "kg")) || 0, qty: parseInt(at(l, "数量"), 10) || 0, price: parseFloat(at(l, "単価")) || 0, createdAt: Date.now() + added };
+      const r = { id: uid(), date: at(l, "入庫日").replace(/\//g, "-"), kind: at(l, "種類"), name: at(l, "品名"), no: at(l, "番号"), origin: at(l, "産地"), kg: parseFloat(at(l, "kg")) || 0, qty: parseInt(at(l, "数量"), 10) || 0, price: parseFloat(at(l, "単価")) || 0, serial: at(l, "ラベル番号"), gtin: at(l, "商品コード"), stockKg: parseFloat(at(l, "棚卸kg")) || 0, createdAt: Date.now() + added };
       if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !(r.kind || r.name) || have.has(keyOf(r))) continue;
       rows.push(r); have.add(keyOf(r)); added++;
     }
@@ -432,6 +877,132 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   });
 
   $("q").addEventListener("input", render);
+  $("noPriceChip").onclick = () => { noPriceOnly = !noPriceOnly; render(); };
+  $("checkChip").onclick = () => { checkOnly = !checkOnly; render(); };
+
+  // タブ
+  function showTab(name) {
+    const stock = name === "stock";
+    $("viewIn").hidden = stock; $("viewStock").hidden = !stock;
+    $("tabIn").setAttribute("aria-selected", String(!stock)); $("tabStock").setAttribute("aria-selected", String(stock));
+    if (stock) { renderStock(); setTimeout(() => $("sq").focus(), 50); }
+  }
+  $("tabIn").onclick = () => showTab("in");
+  $("tabStock").onclick = () => showTab("stock");
+
+  // ===== 棚卸し =====
+  // 個体識別番号の下4桁で登録済みの枝を探し、棚卸しのkgを入れると 金額＝kg×単価。全部の合計が最終の値
+  const stockAmt = (r) => (r.stockKg || 0) * (r.price || 0);
+  function renderStock() {
+    const done = rows.filter((r) => r.stockKg > 0);
+    const sumKg = done.reduce((a, r) => a + r.stockKg, 0), sumAmt = done.reduce((a, r) => a + stockAmt(r), 0);
+    const noPrice = done.filter((r) => !hasPrice(r)).length;
+    $("sCount").textContent = done.length + " 箱";
+    $("sKg").textContent = kgf(sumKg);
+    $("sAmt").textContent = yen(sumAmt);
+    $("sWarn").hidden = !noPrice;
+    $("sWarn").textContent = noPrice ? `単価が未入力の箱が${noPrice}箱あり、その分は金額に入っていません。` : "";
+    // 棚卸し済みの一覧
+    const list = $("stockDone");
+    if (!done.length) list.innerHTML = '<div class="empty">まだ棚卸しの数値は入っていません。</div>';
+    else list.replaceChildren(...done.slice().sort((a, b) => (a.no || "").localeCompare(b.no || "") || (a.name || "").localeCompare(b.name || "", "ja")).map((r) => {
+      const d = document.createElement("div"); d.className = "done-row";
+      const a = document.createElement("span"); a.textContent = `${r.no ? r.no.slice(-4) : "----"}　${r.name || r.kind || "部位?"}　${r.origin || ""}`;
+      const b = document.createElement("span"); b.textContent = `${kgf(r.stockKg)}kg × ${hasPrice(r) ? yen(r.price) : "単価?"} = ${yen(stockAmt(r))}`;
+      d.append(a, b); return d;
+    }));
+    renderStockResults();
+  }
+  function renderStockResults() {
+    const q = $("sq").value.replace(/\D/g, "");
+    const box = $("stockResults");
+    if (q.length < 3) { box.innerHTML = '<div class="empty">個体識別番号の下4桁を入れてください。</div>'; return; }
+    const hits = rows.filter((r) => (r.no || "").endsWith(q));
+    if (!hits.length) { box.innerHTML = `<div class="empty">「${q}」で終わる個体識別番号の枝は登録されていません。</div>`; return; }
+    const groups = new Map();
+    hits.forEach((r) => { if (!groups.has(r.no)) groups.set(r.no, []); groups.get(r.no).push(r); });
+    const out = [];
+    for (const [no, items] of groups) {
+      const g = document.createElement("div"); g.className = "ind-group";
+      const h = document.createElement("div"); h.className = "ind-head";
+      const hb = document.createElement("b"); hb.textContent = no;
+      const hs = document.createElement("span");
+      const gAmt = items.reduce((a, r) => a + stockAmt(r), 0);
+      hs.textContent = `${items[0].origin || "産地未入力"}　${items.length}箱　棚卸 ${yen(gAmt)}`;
+      h.append(hb, hs); g.append(h);
+      items.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.name || "").localeCompare(b.name || "", "ja")).forEach((r) => {
+        const row = document.createElement("div"); row.className = "srow" + (r.stockKg > 0 ? " done" : "");
+        const top = document.createElement("div"); top.className = "s-top";
+        const nm = document.createElement("span"); nm.className = "name"; nm.textContent = r.name || "部位未入力";
+        const og = document.createElement("span"); og.className = "origin"; og.textContent = r.origin || "産地未入力";
+        const pr = document.createElement("span"); pr.className = hasPrice(r) ? "tag" : "check"; pr.textContent = hasPrice(r) ? "単価 " + yen(r.price) : "単価未入力";
+        top.append(nm, og, pr);
+        const meta = document.createElement("div"); meta.className = "s-meta";
+        meta.textContent = `入庫 ${r.date ? fmtDate(r.date) : "-"}　${kgf(r.kg)} kg${r.serial ? "　ラベル " + r.serial : ""}`;
+        const inp = document.createElement("div"); inp.className = "s-in";
+        const i = document.createElement("input"); i.type = "number"; i.inputMode = "decimal"; i.step = "0.01"; i.min = "0"; i.placeholder = "棚卸 kg";
+        i.setAttribute("aria-label", `${r.name || "部位"} の棚卸しkg`);
+        if (r.stockKg > 0) i.value = r.stockKg;
+        const amt = document.createElement("span"); amt.className = "s-amt";
+        const showAmt = () => { const v = parseFloat(i.value) || 0; amt.textContent = v > 0 ? (hasPrice(r) ? "= " + yen(v * r.price) : "（単価未入力）") : ""; };
+        showAmt();
+        i.oninput = showAmt;
+        i.onchange = () => {
+          const v = parseFloat(i.value);
+          r.stockKg = v > 0 ? Math.round(v * 100) / 100 : 0;
+          r.stockAt = r.stockKg ? today() : "";
+          save(); renderStock();
+        };
+        inp.append(i, amt);
+        row.append(top, meta, inp); g.append(row);
+      });
+      out.push(g);
+    }
+    box.replaceChildren(...out);
+  }
+  $("sq").addEventListener("input", renderStockResults);
+  let clearArmed = null;
+  $("stockClear").onclick = () => {
+    const btn = $("stockClear");
+    if (!clearArmed) {
+      btn.classList.add("confirm"); btn.textContent = "本当に消す（もう一度押す）";
+      clearArmed = setTimeout(() => { clearArmed = null; btn.classList.remove("confirm"); btn.textContent = "棚卸しの数値をすべて消す"; }, 4000);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null;
+    btn.classList.remove("confirm"); btn.textContent = "棚卸しの数値をすべて消す";
+    rows.forEach((r) => { r.stockKg = 0; r.stockAt = ""; });
+    save(); render();
+  };
+
+  // 番号（個体識別番号）を入れたら、覚えている産地を入れる
+  $("fNo").addEventListener("change", () => { const o = origins[$("fNo").value.trim()]; if (o && !$("fOrigin").value.trim()) $("fOrigin").value = o; });
+
+  // 編集
+  function startEdit(id) {
+    const r = rows.find((x) => x.id === id); if (!r) return;
+    editingId = id;
+    kind = r.kind || ""; syncPresets();
+    $("fDate").value = r.date || today();
+    $("fName").value = r.name || ""; $("fNo").value = r.no || ""; $("fOrigin").value = r.origin || "";
+    $("fKg").value = r.kg || ""; $("fQty").value = r.qty || ""; $("fPrice").value = hasPrice(r) ? r.price : "";
+    updatePreview();
+    $("addBtn").textContent = "更新"; $("cancelEdit").hidden = false;
+    $("manualBox").open = true; $("manualSummary").textContent = "編集中";
+    $("formMsg").textContent = "編集中です。直したら「更新」を押してください。";
+    render();
+    $("addForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function endEdit(msg) {
+    editingId = null;
+    $("addBtn").textContent = "登録"; $("cancelEdit").hidden = true;
+    $("manualSummary").textContent = "手入力で登録・編集する"; if (!msg) $("manualBox").open = false;
+    $("fName").value = ""; $("fNo").value = ""; $("fOrigin").value = ""; $("fKg").value = ""; $("fQty").value = ""; $("fPrice").value = "";
+    $("fDate").value = today(); updatePreview();
+    $("formMsg").textContent = msg || "";
+    render();
+  }
+  $("cancelEdit").onclick = () => endEdit("");
 
   $("addForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -451,6 +1022,28 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     };
     if (!data.kind) { msg.textContent = "種類（萬野和牛・豚・ホルス・タン・ハラミ・ホルモン）を選んでください。"; return; }
     if (!data.date) { msg.textContent = "入庫日を入力してください。"; return; }
+    if (editingId) {
+      const r = rows.find((x) => x.id === editingId);
+      if (!r) { endEdit("編集中の入庫が見つかりませんでした。"); return; }
+      Object.assign(r, { date: data.date, kind: data.kind, name: data.name, no: data.no, origin: data.origin, kg: data.kg, qty: data.qty, price: data.price });
+      // 読み取りで登録した箱なら、次回の読み取りにも直した内容を使い、
+      // 部位・産地が空のままの同じ商品・同じ個体にもまとめて入れる
+      let filled = 0;
+      if (r.gtin && r.name) {
+        products[r.gtin] = { kind: r.kind, name: r.name };
+        rows.forEach((x) => { if (x !== r && x.gtin === r.gtin && !x.name) { x.name = r.name; x.kind = r.kind; filled++; } });
+      }
+      if (r.no && r.origin) {
+        origins[r.no] = r.origin;
+        rows.forEach((x) => { if (x !== r && x.no === r.no && !x.origin) { x.origin = r.origin; filled++; } });
+      }
+      saveMaps();
+      sortRows();
+      if (month) month = r.date.slice(0, 7);
+      if (save()) endEdit(`更新しました：${r.kind}${r.name ? " " + r.name : ""}${r.no ? " No." + r.no : ""}` + (filled ? `（同じ商品・個体の${filled}か所にも反映）` : ""));
+      return;
+    }
+    if (data.no && data.origin) { origins[data.no] = data.origin; saveMaps(); }
     rows.push(data); sortRows();
     if (month) month = data.date.slice(0, 7);
     if (save()) {
@@ -463,9 +1056,209 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     }
   });
 
+  // ===== ラベル読み取り（GS1-128バーコード） =====
+  // 上のバーコード：(251)個体識別番号　下のバーコード：(01)商品コード (310n)重さ (11)加工日 (21)ラベル番号
+  const READ_OPTS = { formats: ["Code128"], tryHarder: true, tryDownscale: true, maxNumberOfSymbols: 12, textMode: "HRI" };
+  let zxReady = false;
+  function zx() {
+    if (!window.ZXingWASM) throw new Error("読み取りの部品を読み込めませんでした。通信できる場所で一度開き直してください。");
+    if (!zxReady) {
+      ZXingWASM.prepareZXingModule({ overrides: { locateFile: (path, prefix) => path.endsWith(".wasm") ? new URL("zxing_reader.wasm", location.href).href : prefix + path } });
+      zxReady = true;
+    }
+    return ZXingWASM;
+  }
+  function parseGS1(text) {
+    const o = {}; const re = /\((\d{2,4})\)([^()]*)/g; let m;
+    while ((m = re.exec(text || ""))) o[m[1]] = m[2].trim();
+    return o;
+  }
+  const center = (p) => p ? { x: (p.topLeft.x + p.topRight.x + p.bottomLeft.x + p.bottomRight.x) / 4, y: (p.topLeft.y + p.topRight.y + p.bottomLeft.y + p.bottomRight.y) / 4 } : { x: 0, y: 0 };
+  const ymd = (s) => /^\d{6}$/.test(s || "") ? `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4, 6)}` : "";
+  // 読み取り結果を「箱」ごとにまとめる
+  function toBoxes(results) {
+    const tops = [], bottoms = [], seen = new Set();
+    for (const r of results) {
+      if (!r || !r.text || seen.has(r.text)) continue; seen.add(r.text);
+      const ai = parseGS1(r.text), c = r.c || center(r.position);
+      if (ai["251"]) tops.push({ ind: ai["251"].replace(/\D/g, ""), c });
+      const wKey = Object.keys(ai).find((k) => /^310\d$/.test(k));
+      const gtin = ai["01"] || ai["02"];
+      if (gtin && wKey) bottoms.push({ gtin, kg: Math.round(parseInt(ai[wKey], 10) / Math.pow(10, +wKey[3]) * 100) / 100, serial: (ai["21"] || "").replace(/^0+/, ""), proc: ymd(ai["11"]), c });
+    }
+    const inds = [...new Set(tops.map((t) => t.ind))];
+    for (const b of bottoms) {
+      if (inds.length === 1) b.ind = inds[0];
+      else if (tops.length) b.ind = tops.reduce((best, t) => Math.hypot(t.c.x - b.c.x, t.c.y - b.c.y) < Math.hypot(best.c.x - b.c.x, best.c.y - b.c.y) ? t : best).ind;
+    }
+    return { tops, bottoms };
+  }
+  const isDup = (b) => b.serial && rows.some((r) => r.serial === b.serial && (r.gtin || "") === b.gtin);
+
+  // 入荷したラベルから分かっている商品コードと部位（ここにない商品は「要確認」で登録し、編集すると次から自動で入る）
+  const KNOWN = {
+    "94547850135005": { kind: "萬野和牛", name: "前チマキ" },
+    "94547850165002": { kind: "萬野和牛", name: "友チマキ" },
+  };
+  // 1箱を登録する（質問はしない。分からない所は空欄で「要確認」）
+  function registerBox(b) {
+    if (isDup(b)) return { dup: true };
+    const p = products[b.gtin] || KNOWN[b.gtin] || { kind: "萬野和牛", name: "" };
+    const ind = b.ind || "";
+    const r = { id: uid(), date: today(), kind: p.kind, name: p.name, no: ind, origin: (ind && origins[ind]) || "", kg: b.kg, qty: 0, price: 0, serial: b.serial, gtin: b.gtin, proc: b.proc, createdAt: Date.now() };
+    rows.push(r); sortRows();
+    if (month) month = r.date.slice(0, 7);
+    if (!save()) { rows = rows.filter((x) => x.id !== r.id); return { failed: true }; }
+    render();
+    return { row: r };
+  }
+  const rowLabel = (r) => `${r.origin || "産地?"}　${r.no || "番号?"}　${r.name || "部位?"}　${kgf(r.kg)}kg`;
+  function undoRow(id) {
+    const before = rows.length;
+    rows = rows.filter((r) => r.id !== id);
+    if (rows.length !== before) { save(); render(); }
+  }
+
+  // 取り消しできるお知らせ
+  let toastTimer = null;
+  function toast(text, undoId) {
+    $("toastText").textContent = text;
+    $("toastUndo").hidden = !undoId;
+    $("toastUndo").onclick = () => { undoRow(undoId); $("toast").hidden = true; markUndone(undoId); };
+    $("toast").hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+  }
+
+  // カメラで読み取り
+  const SCAN = { stream: null, timer: null, busy: false, lastInd: "", lastIndAt: 0, recent: new Map(), first: new Map(), canvas: document.createElement("canvas") };
+  function logAdd(r) {
+    const li = document.createElement("li"); li.dataset.id = r.id;
+    const t = document.createElement("span"); t.textContent = rowLabel(r);
+    const u = document.createElement("button"); u.type = "button"; u.textContent = "取り消し";
+    u.onclick = () => { undoRow(r.id); li.classList.add("undone"); u.remove(); };
+    li.append(t, u); $("scanLog").prepend(li);
+  }
+  function markUndone(id) { const li = $("scanLog").querySelector(`li[data-id="${id}"]`); if (li) { li.classList.add("undone"); li.querySelector("button")?.remove(); } }
+  const setScanStatus = (t) => { $("scanStatus").textContent = t; };
+  async function openScanner() {
+    try { zx(); } catch (e) { $("formMsg").textContent = e.message; return; }
+    $("scanLog").replaceChildren();
+    $("scanDate").textContent = `入庫日 ${fmtDate(today())} で登録します（日付はあとで編集できます）`;
+    $("scanSheet").hidden = false; document.body.style.overflow = "hidden";
+    setScanStatus("カメラを起動しています…");
+    try {
+      SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      const v = $("scanVideo"); v.srcObject = SCAN.stream; await v.play().catch(() => {});
+      setScanStatus("ラベルの上下2本のバーコードが枠に入るように写してください。");
+      SCAN.timer = setInterval(scanTick, 250);
+    } catch (e) {
+      setScanStatus("カメラを使えませんでした。ブラウザの設定でカメラを許可するか、「写真から読み取り」をお使いください。");
+    }
+  }
+  function closeScanner() {
+    clearInterval(SCAN.timer); SCAN.timer = null;
+    if (SCAN.stream) SCAN.stream.getTracks().forEach((t) => t.stop());
+    SCAN.stream = null; $("scanVideo").srcObject = null;
+    $("scanSheet").hidden = true; document.body.style.overflow = "";
+  }
+  async function scanTick() {
+    const v = $("scanVideo");
+    if (SCAN.busy || !SCAN.stream || v.readyState < 2 || !v.videoWidth) return;
+    SCAN.busy = true;
+    try {
+      const c = SCAN.canvas; c.width = v.videoWidth; c.height = v.videoHeight;
+      const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(v, 0, 0);
+      const res = await zx().readBarcodes(ctx.getImageData(0, 0, c.width, c.height), READ_OPTS);
+      if (!SCAN.stream) return;
+      const { tops, bottoms } = toBoxes(res);
+      const now = Date.now();
+      if (tops.length) { SCAN.lastInd = tops[tops.length - 1].ind; SCAN.lastIndAt = now; }
+      for (const b of bottoms) {
+        const key = b.gtin + "|" + b.serial + "|" + b.kg;
+        if (now - (SCAN.recent.get(key) || 0) < 4000) continue;
+        if (!b.ind && SCAN.lastInd && now - SCAN.lastIndAt < 8000) b.ind = SCAN.lastInd;
+        if (!SCAN.first.has(key)) SCAN.first.set(key, now);
+        if (!b.ind && now - SCAN.first.get(key) < 2500) { setScanStatus("上のバーコード（個体識別番号）も枠に入れてください。"); continue; }
+        SCAN.recent.set(key, now);
+        if (isDup(b)) { setScanStatus(`このラベル（${b.serial}）は登録済みです。次の箱をどうぞ。`); continue; }
+        const out = registerBox(b);
+        if (out.row) {
+          $("viewfinder").classList.add("hit"); setTimeout(() => $("viewfinder").classList.remove("hit"), 600);
+          if (navigator.vibrate) navigator.vibrate(80);
+          logAdd(out.row);
+          setScanStatus(`登録しました：${rowLabel(out.row)}　次の箱をどうぞ。`);
+        } else if (out.failed) setScanStatus("保存できませんでした。プライベートモードを解除してください。");
+        SCAN.recent.set(key, Date.now());
+      }
+    } catch (e) { console.warn(e); }
+    finally { SCAN.busy = false; }
+  }
+  $("scanCam").onclick = openScanner;
+  $("scanClose").onclick = closeScanner;
+
+  // 写真から読み取り
+  function loadImage(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file); const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("写真を開けませんでした")); };
+      img.src = url;
+    });
+  }
+  function imageData(img, sx, sy, sw, sh, scale) {
+    const c = document.createElement("canvas");
+    c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return ctx.getImageData(0, 0, c.width, c.height);
+  }
+  async function readPhoto(img) {
+    const W = img.naturalWidth, H = img.naturalHeight, lib = zx();
+    const found = [];
+    const add = (res, sx, sy, k) => res.forEach((r) => { const c = center(r.position); found.push({ text: r.text, c: { x: sx + c.x / k, y: sy + c.y / k } }); });
+    // 1回目：写真全体
+    const k0 = Math.min(1, 3000 / Math.max(W, H));
+    add(await lib.readBarcodes(imageData(img, 0, 0, W, H, k0), { ...READ_OPTS, maxNumberOfSymbols: 30 }), 0, 0, k0);
+    // 2回目：小さく写ったラベル用に、写真を分けて拡大して読む
+    const cols = W > H ? 3 : 2, rws = W > H ? 2 : 3, tw = W / cols, th = H / rws;
+    for (let r = 0; r < rws; r++) for (let c = 0; c < cols; c++) {
+      const sx = Math.max(0, c * tw - tw * 0.25), sy = Math.max(0, r * th - th * 0.25);
+      const sw = Math.min(W, (c + 1) * tw + tw * 0.25) - sx, sh = Math.min(H, (r + 1) * th + th * 0.25) - sy;
+      const k = Math.min(2, 2200 / Math.max(sw, sh));
+      add(await lib.readBarcodes(imageData(img, sx, sy, sw, sh, k), { ...READ_OPTS, maxNumberOfSymbols: 12 }), sx, sy, k);
+    }
+    return toBoxes(found);
+  }
+  $("scanPhoto").onclick = () => { try { zx(); $("photoInput").click(); } catch (e) { $("formMsg").textContent = e.message; } };
+  $("photoInput").addEventListener("change", async (ev) => {
+    const files = [...ev.target.files]; ev.target.value = "";
+    if (!files.length) return;
+    const msg = $("formMsg");
+    let added = 0, dup = 0, skipped = 0, read = 0, lastId = null, check = 0;
+    for (let i = 0; i < files.length; i++) {
+      msg.textContent = `写真を読み取っています…（${i + 1}/${files.length}）`;
+      try {
+        const { bottoms } = await readPhoto(await loadImage(files[i]));
+        read += bottoms.length;
+        for (const b of bottoms) {
+          const out = registerBox(b);
+          if (out.row) { added++; lastId = out.row.id; if (needsCheck(out.row)) check++; } else if (out.dup) dup++; else skipped++;
+        }
+      } catch (e) { console.warn(e); }
+    }
+    if (!read) { msg.textContent = "バーコードを読み取れませんでした。ラベル1〜2枚が大きく写るように撮って、もう一度お試しください。"; return; }
+    msg.textContent = `写真から${added}箱を登録しました` + (dup ? `（登録済み${dup}箱は除外）` : "") + (skipped ? `（${skipped}箱は保存できませんでした）` : "") +
+      (check ? `。うち${check}箱は部位か産地が分からないので「要確認」です` : "") +
+      "。写っているのに入っていない箱は、ラベルに近づいて撮り直してください。";
+    if (added === 1 && lastId) toast("1箱登録しました", lastId);
+  });
+
   rows = load(); sortRows();
-  $("status").textContent = `この端末に保存済み（${rows.length}件）`;
+  rows.forEach((r) => { if (!r.updatedAt) r.updatedAt = r.createdAt || Date.now(); });
+  resetKnown();
   render();
+  startSync();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});

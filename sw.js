@@ -1,6 +1,6 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
 // index.html などを更新したら VERSION の数字を上げてください
-const VERSION = "nikueda-v4";
+const VERSION = "nikueda-v6";
 const FILES = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./zxing-reader.js",
+  "./zxing_reader.wasm",
 ];
 
 self.addEventListener("install", (e) => {
