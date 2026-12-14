@@ -660,7 +660,9 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     $("scanNote").textContent = aiReady()
       ? "ラベルを撮るとAIが産地・部位・個体識別番号・kgを読んで登録します（バーコードも一緒に読みます）。入庫日は読み取った日です。読めなかった所は「要確認」になり、あとで編集できます。"
       : "箱ラベルのバーコードを読むだけで登録します。入庫日は読み取った日です。部位・産地が分からない箱は「要確認」になり、あとで編集できます。" +
-        (shared() ? "" : "（ラベルの文字をAIで読むには、共有の設定とAPIキーの登録が必要です）");
+        (!shared() ? "（ラベルの文字をAIで読むには、共有の設定とAPIキーの登録が必要です）"
+          : sync.aiOld ? "【AI読み取りは使えません：スプレッドシート側のCode.gsが古い版です。新しいCode.gsを貼って、新バージョンでデプロイしてください】"
+          : sync.last && !sync.ai ? "【AI読み取りは使えません：スクリプト プロパティにGEMINI_API_KEYがありません】" : "");
     if (!shared()) { st.textContent = `この端末に保存済み（${rows.length}件）`; return; }
     const n = pendingCount();
     if (syncErr) { st.textContent = syncErr + (n ? `（未送信${n}件はこの端末に保存済み）` : ""); st.classList.add("warn"); return; }
@@ -757,7 +759,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     }
     const base = {}; res.rows.forEach((s) => { base[s.id] = canon(s); });
     sync.base = base;
-    sync.ai = !!res.ai;
+    sync.ai = !!res.ai; sync.aiOld = res.ai === undefined;
     sync.dels = sync.dels.filter((d) => !sentDels.includes(d));
     sync.mbase = { p: res.products || {}, o: res.origins || {} };
     products = { ...(res.products || {}), ...diffMap(products, sentP) };
@@ -787,7 +789,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     try { res = await post({ pass, action: "check" }); } catch (e) { res = { ok: false, error: "offline" }; }
     $("lOk").disabled = false;
     if (!res.ok) { $("lMsg").textContent = ERR[res.error] || "確かめられませんでした"; return; }
-    sync.ai = !!res.ai;
+    sync.ai = !!res.ai; sync.aiOld = res.ai === undefined;
     setPass(pass, $("lRemember").checked);
     $("lPass").value = ""; $("lockScreen").hidden = true;
     doSync();
@@ -819,7 +821,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     $("gSave").disabled = false;
     if (!res.ok) { $("gMsg").textContent = ERR[res.error] || "つなげませんでした"; return; }
     if (url !== prevUrl) { sync.base = {}; sync.mbase = { p: {}, o: {} }; sync.dels = []; sync.last = 0; } // 新しい保存先には、この端末のデータをすべて送る
-    sync.url = url; sync.ai = !!res.ai; setPass(pass, $("gRemember").checked);
+    sync.url = url; sync.ai = !!res.ai; sync.aiOld = res.ai === undefined; setPass(pass, $("gRemember").checked);
     $("syncModal").hidden = true; syncErr = "";
     toast(prevUrl ? "共有の設定を更新しました" : "共有をはじめました。この端末のデータを送っています");
     doSync();
@@ -1213,6 +1215,8 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   const setScanStatus = (t) => { $("scanStatus").textContent = t; };
   async function openScanner() {
     try { zx(); } catch (e) { $("formMsg").textContent = e.message; return; }
+    // キーを登録した直後でも使えるように、AIがまだ使えない時は先に共有先へ確かめる
+    if (shared() && !sync.ai && getPass() && navigator.onLine !== false) { $("formMsg").textContent = "共有先を確かめています…"; await doSync(); $("formMsg").textContent = ""; }
     $("scanLog").replaceChildren();
     $("scanDate").textContent = `入庫日 ${fmtDate(today())} で登録します（日付はあとで編集できます）`;
     $("scanSheet").hidden = false; document.body.style.overflow = "hidden";
@@ -1352,6 +1356,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     const files = [...ev.target.files]; ev.target.value = "";
     if (!files.length) return;
     const msg = $("formMsg");
+    if (shared() && !sync.ai && getPass() && navigator.onLine !== false) { msg.textContent = "共有先を確かめています…"; await doSync(); }
     let added = 0, dup = 0, skipped = 0, read = 0, lastId = null, check = 0, filled = 0, unread = 0, aiErr = "";
     const useAi = aiReady();
     for (let i = 0; i < files.length; i++) {

@@ -1,6 +1,6 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
 // index.html などを更新したら VERSION の数字を上げてください
-const VERSION = "nikueda-v7";
+const VERSION = "nikueda-v8";
 const FILES = [
   "./",
   "./index.html",
