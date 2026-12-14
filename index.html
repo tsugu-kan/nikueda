@@ -139,6 +139,8 @@ label.ghost { cursor: pointer; border-radius: 6px; }
 .viewfinder video { display: block; width: 100%; max-height: 52vh; object-fit: cover; }
 .viewfinder .guide { position: absolute; inset: 12% 6%; border: 2px solid rgba(255,255,255,.7); border-radius: 8px; pointer-events: none; }
 .viewfinder.hit .guide { border-color: #6bd18a; box-shadow: 0 0 0 4px rgba(107,209,138,.35); }
+.shot-btn { background: #f3eceb; color: #0d0a0a; border: 0; padding: 16px 8px; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; border-radius: 10px; flex: 0 0 auto; }
+.shot-btn:disabled { opacity: .5; }
 .scan-status { font-size: .92rem; min-height: 1.5em; margin: 0; }
 .scan-date { font-size: .8rem; color: #b9adab; margin: 0; }
 .scan-log { flex: 1 1 auto; overflow-y: auto; display: grid; gap: 6px; align-content: start; margin: 0; padding: 0; list-style: none; }
@@ -248,7 +250,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
       <button type="button" class="scan-btn alt" id="scanPhoto">写真から読み取り</button>
       <input id="photoInput" type="file" accept="image/*" multiple hidden>
     </div>
-    <p class="scan-note">箱ラベルのバーコードを読むだけで登録します。入庫日は読み取った日です。部位・産地が分からない箱は「要確認」になり、あとで編集できます。</p>
+    <p class="scan-note" id="scanNote">箱ラベルのバーコードを読むだけで登録します。入庫日は読み取った日です。部位・産地が分からない箱は「要確認」になり、あとで編集できます。</p>
     <details class="manual" id="manualBox">
     <summary id="manualSummary">手入力で登録・編集する</summary>
     <form id="addForm" autocomplete="off">
@@ -340,6 +342,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     <button type="button" class="sheet-close" id="scanClose">閉じる</button>
   </div>
   <div class="viewfinder" id="viewfinder"><video id="scanVideo" playsinline muted autoplay></video><div class="guide"></div></div>
+  <button type="button" class="shot-btn" id="scanShot" hidden>このラベルを読む</button>
   <p class="scan-status" id="scanStatus" role="status">カメラを起動しています…</p>
   <p class="scan-date" id="scanDate"></p>
   <ul class="scan-log" id="scanLog"></ul>
@@ -397,7 +400,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   let pendingDel = null, pendingTimer = null;
   let noPriceOnly = false, checkOnly = false;
   // 部位・産地・個体識別番号のどれかが空なら要確認
-  const needsCheck = (r) => !!r.gtin && (!r.name || !r.origin || !r.no);
+  const needsCheck = (r) => !!(r.gtin || r.serial) && (!r.name || !r.origin || !r.no);
   const checkWhat = (r) => [!r.name && "部位", !r.origin && "産地", !r.no && "番号"].filter(Boolean).join("・");
   let editingId = null;
   // 読み取りで覚える内容：商品コード→種類・部位、個体識別番号→産地
@@ -654,6 +657,10 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     $("storeNote").textContent = shared()
       ? "データはGoogleスプレッドシートに保存され、合言葉を知っている端末どうしで共有されます。"
       : "データはこの端末に保存されます。ほかの端末と共有するには右上の「共有の設定」から。";
+    $("scanNote").textContent = aiReady()
+      ? "ラベルを撮るとAIが産地・部位・個体識別番号・kgを読んで登録します（バーコードも一緒に読みます）。入庫日は読み取った日です。読めなかった所は「要確認」になり、あとで編集できます。"
+      : "箱ラベルのバーコードを読むだけで登録します。入庫日は読み取った日です。部位・産地が分からない箱は「要確認」になり、あとで編集できます。" +
+        (shared() ? "" : "（ラベルの文字をAIで読むには、共有の設定とAPIキーの登録が必要です）");
     if (!shared()) { st.textContent = `この端末に保存済み（${rows.length}件）`; return; }
     const n = pendingCount();
     if (syncErr) { st.textContent = syncErr + (n ? `（未送信${n}件はこの端末に保存済み）` : ""); st.classList.add("warn"); return; }
@@ -669,8 +676,8 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     syncTimer = setTimeout(doSync, ms);
   }
 
-  async function post(payload) {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+  async function post(payload, ms = 30000) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
     try {
       const res = await fetch(sync.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl.signal, redirect: "follow", cache: "no-store" });
       const text = await res.text();
@@ -685,7 +692,15 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     busy: "共有先が混み合っています。少し待って送り直します",
     offline: "通信できません",
     server_error: "スプレッドシート側でエラーが出ました。少し待って送り直します",
+    no_api_key: "スプレッドシート側にAPIキー（GEMINI_API_KEY）がまだ登録されていません",
+    ai_key: "AIのAPIキーが使えませんでした。キーが正しいか、Apps Scriptを新しいバージョンでデプロイし直したか確かめてください",
+    ai_busy: "AIが混み合っているか、無料枠の回数を超えました。少し待ってからもう一度どうぞ",
+    ai_error: "AIでラベルを読めませんでした。もう一度撮ってください",
+    bad_image: "写真を送れませんでした。もう一度撮ってください",
+    unknown_action: "スプレッドシート側のApps Scriptが古いままです。新しいCode.gsを貼って、新しいバージョンでデプロイしてください",
   };
+  // AIでラベルを読めるか（共有がつながっていて、スプレッドシート側にAPIキーがあり、通信できるとき）
+  const aiReady = () => shared() && !!sync.ai && !!getPass() && navigator.onLine !== false;
 
   // 入力中の欄を消さないように、入力が終わってから画面を描き直す
   function safeRender() {
@@ -742,6 +757,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     }
     const base = {}; res.rows.forEach((s) => { base[s.id] = canon(s); });
     sync.base = base;
+    sync.ai = !!res.ai;
     sync.dels = sync.dels.filter((d) => !sentDels.includes(d));
     sync.mbase = { p: res.products || {}, o: res.origins || {} };
     products = { ...(res.products || {}), ...diffMap(products, sentP) };
@@ -771,6 +787,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     try { res = await post({ pass, action: "check" }); } catch (e) { res = { ok: false, error: "offline" }; }
     $("lOk").disabled = false;
     if (!res.ok) { $("lMsg").textContent = ERR[res.error] || "確かめられませんでした"; return; }
+    sync.ai = !!res.ai;
     setPass(pass, $("lRemember").checked);
     $("lPass").value = ""; $("lockScreen").hidden = true;
     doSync();
@@ -802,7 +819,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     $("gSave").disabled = false;
     if (!res.ok) { $("gMsg").textContent = ERR[res.error] || "つなげませんでした"; return; }
     if (url !== prevUrl) { sync.base = {}; sync.mbase = { p: {}, o: {} }; sync.dels = []; sync.last = 0; } // 新しい保存先には、この端末のデータをすべて送る
-    sync.url = url; setPass(pass, $("gRemember").checked);
+    sync.url = url; sync.ai = !!res.ai; setPass(pass, $("gRemember").checked);
     $("syncModal").hidden = true; syncErr = "";
     toast(prevUrl ? "共有の設定を更新しました" : "共有をはじめました。この端末のデータを送っています");
     doSync();
@@ -1093,7 +1110,9 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     }
     return { tops, bottoms };
   }
-  const isDup = (b) => b.serial && rows.some((r) => r.serial === b.serial && (r.gtin || "") === b.gtin);
+  // すでに登録済みの箱を探す（ラベル番号が同じ。商品コードは両方分かるときだけ比べる）
+  const dupOf = (b) => b.serial ? rows.find((r) => r.serial === b.serial && (!r.gtin || !b.gtin || r.gtin === b.gtin)) : null;
+  const isDup = (b) => !!dupOf(b);
 
   // 入荷したラベルから分かっている商品コードと部位（ここにない商品は「要確認」で登録し、編集すると次から自動で入る）
   const KNOWN = {
@@ -1102,10 +1121,24 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   };
   // 1箱を登録する（質問はしない。分からない所は空欄で「要確認」）
   function registerBox(b) {
-    if (isDup(b)) return { dup: true };
+    const old = dupOf(b);
+    if (old) {
+      // 登録済みの箱で、AIが空欄の所を読めていたら埋める
+      const fill = {};
+      if (!old.name && b.part) fill.name = b.part;
+      if (!old.origin && (origins[old.no || b.ind] || b.origin)) fill.origin = origins[old.no || b.ind] || b.origin;
+      if (!old.no && b.ind) fill.no = b.ind;
+      if (!old.gtin && b.gtin) fill.gtin = b.gtin;
+      if (!Object.keys(fill).length) return { dup: true };
+      const prev = { ...old };
+      Object.assign(old, fill);
+      if (!save()) { Object.assign(old, prev); return { failed: true }; }
+      render();
+      return { filled: old };
+    }
     const p = products[b.gtin] || KNOWN[b.gtin] || { kind: "萬野和牛", name: "" };
     const ind = b.ind || "";
-    const r = { id: uid(), date: today(), kind: p.kind, name: p.name, no: ind, origin: (ind && origins[ind]) || "", kg: b.kg, qty: 0, price: 0, serial: b.serial, gtin: b.gtin, proc: b.proc, createdAt: Date.now() };
+    const r = { id: uid(), date: today(), kind: p.kind, name: p.name || b.part || "", no: ind, origin: (ind && origins[ind]) || b.origin || "", kg: b.kg, qty: 0, price: 0, serial: b.serial || "", gtin: b.gtin || "", proc: b.proc || "", createdAt: Date.now() };
     rows.push(r); sortRows();
     if (month) month = r.date.slice(0, 7);
     if (!save()) { rows = rows.filter((x) => x.id !== r.id); return { failed: true }; }
@@ -1129,8 +1162,46 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
   }
 
+  // ===== AIでラベルの文字を読む =====
+  // 写真を縮めてJPEGにする（文字が読める大きさは残す）
+  function toJpeg(src, w, h, maxSide) {
+    const k = Math.min(1, maxSide / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1] || "";
+  }
+  async function aiRead(b64) {
+    if (!b64) return { ok: false, error: "bad_image" };
+    try { return await post({ pass: getPass(), action: "read", image: b64, mime: "image/jpeg" }, 90000); }
+    catch (e) { return { ok: false, error: "offline" }; }
+  }
+  // 加工日「26.11.19」→「2026-11-19」
+  function procDate(s) {
+    const d = String(s || "").match(/\d+/g) || [];
+    if (d.length === 3) { const y = d[0].length === 2 ? "20" + d[0] : d[0]; if (y.length === 4) return `${y}-${d[1].padStart(2, "0")}-${d[2].padStart(2, "0")}`; }
+    const j = d.join(""); return j.length === 6 ? ymd(j) : "";
+  }
+  // AIが読んだラベルと、同じ写真のバーコードを合わせる（kg・商品コード・番号はバーコードを優先）
+  function mergeAi(labels, bottoms) {
+    const left = bottoms.slice(), boxes = [];
+    let unread = 0;
+    for (const l of labels || []) {
+      const ind = /^\d{10}$/.test(l.no || "") ? l.no : "";
+      let i = l.serial ? left.findIndex((b) => b.serial === l.serial) : -1;
+      if (i < 0 && !l.serial && labels.length === 1 && left.length === 1) i = 0;
+      if (i >= 0) {
+        const b = left.splice(i, 1)[0];
+        boxes.push({ ...b, ind: b.ind || ind, origin: l.origin || "", part: l.part || "" });
+      } else if (l.kg > 0 && l.kg < 200 && (ind || l.serial)) {
+        boxes.push({ gtin: "", kg: l.kg, serial: l.serial || "", proc: procDate(l.proc), ind, origin: l.origin || "", part: l.part || "" });
+      } else unread++;
+    }
+    return { boxes: boxes.concat(left), unread };
+  }
+
   // カメラで読み取り
-  const SCAN = { stream: null, timer: null, busy: false, lastInd: "", lastIndAt: 0, recent: new Map(), first: new Map(), canvas: document.createElement("canvas") };
+  const SCAN = { stream: null, timer: null, busy: false, ai: false, lastInd: "", lastIndAt: 0, recent: new Map(), first: new Map(), canvas: document.createElement("canvas") };
   function logAdd(r) {
     const li = document.createElement("li"); li.dataset.id = r.id;
     const t = document.createElement("span"); t.textContent = rowLabel(r);
@@ -1149,8 +1220,14 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     try {
       SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       const v = $("scanVideo"); v.srcObject = SCAN.stream; await v.play().catch(() => {});
-      setScanStatus("ラベルの上下2本のバーコードが枠に入るように写してください。");
-      SCAN.timer = setInterval(scanTick, 250);
+      if (aiReady()) {
+        SCAN.ai = true; $("scanShot").hidden = false; $("scanShot").disabled = false;
+        setScanStatus("ラベル1枚の文字とバーコードが枠に入るように写して、「このラベルを読む」を押してください。");
+      } else {
+        SCAN.ai = false; $("scanShot").hidden = true;
+        setScanStatus("ラベルの上下2本のバーコードが枠に入るように写してください。");
+        SCAN.timer = setInterval(scanTick, 250);
+      }
     } catch (e) {
       setScanStatus("カメラを使えませんでした。ブラウザの設定でカメラを許可するか、「写真から読み取り」をお使いください。");
     }
@@ -1158,7 +1235,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
   function closeScanner() {
     clearInterval(SCAN.timer); SCAN.timer = null;
     if (SCAN.stream) SCAN.stream.getTracks().forEach((t) => t.stop());
-    SCAN.stream = null; $("scanVideo").srcObject = null;
+    SCAN.stream = null; $("scanVideo").srcObject = null; $("scanShot").hidden = true;
     $("scanSheet").hidden = true; document.body.style.overflow = "";
   }
   async function scanTick() {
@@ -1193,6 +1270,46 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     } catch (e) { console.warn(e); }
     finally { SCAN.busy = false; }
   }
+  function hit() {
+    $("viewfinder").classList.add("hit"); setTimeout(() => $("viewfinder").classList.remove("hit"), 600);
+    if (navigator.vibrate) navigator.vibrate(80);
+  }
+  // シャッター：今の画面をAIとバーコードの両方で読む
+  async function shoot() {
+    const v = $("scanVideo");
+    if (!SCAN.stream || v.readyState < 2 || !v.videoWidth || SCAN.busy) return;
+    SCAN.busy = true; $("scanShot").disabled = true;
+    setScanStatus("読んでいます…（数秒かかります。カメラは動かして大丈夫です）");
+    try {
+      const W = v.videoWidth, H = v.videoHeight, c = SCAN.canvas; c.width = W; c.height = H;
+      const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(v, 0, 0);
+      const b64 = toJpeg(c, W, H, 1600);
+      let bottoms = [];
+      try { bottoms = toBoxes(await zx().readBarcodes(ctx.getImageData(0, 0, W, H), READ_OPTS)).bottoms; } catch (e) { console.warn(e); }
+      const res = await aiRead(b64);
+      if (!SCAN.stream) return;
+      if (res && res.error === "bad_pass") { closeScanner(); setPass("", sync.remember); showLock(ERR.bad_pass); return; }
+      const aiOk = res && res.ok && Array.isArray(res.labels);
+      const { boxes, unread } = mergeAi(aiOk ? res.labels : [], bottoms);
+      const done = [], dup = [];
+      for (const b of boxes) {
+        const out = registerBox(b);
+        if (out.row) { logAdd(out.row); done.push("登録：" + rowLabel(out.row)); }
+        else if (out.filled) done.push("空欄を埋めました：" + rowLabel(out.filled));
+        else if (out.dup) dup.push(b.serial);
+        else if (out.failed) { setScanStatus("保存できませんでした。プライベートモードを解除してください。"); return; }
+      }
+      if (done.length) hit();
+      let msg = done.join(" ／ ");
+      if (dup.length) msg += (msg ? "　" : "") + `登録済み（${dup.join("・")}）は除きました。`;
+      if (!aiOk) msg = (ERR[res && res.error] || "AIで読めませんでした") + "。" + (done.length ? "バーコードだけで" + msg : "ラベルに近づいてもう一度どうぞ。");
+      else if (!boxes.length) msg = "ラベルを読み取れませんでした。ラベル1枚が大きく、ぼやけないように写してもう一度どうぞ。";
+      else if (unread) msg += `　${unread}枚は読み切れませんでした。近づいて撮り直してください。`;
+      setScanStatus(msg + (done.length ? "　次の箱をどうぞ。" : ""));
+    } catch (e) { console.warn(e); setScanStatus("読み取りに失敗しました。もう一度どうぞ。"); }
+    finally { SCAN.busy = false; $("scanShot").disabled = false; }
+  }
+  $("scanShot").onclick = shoot;
   $("scanCam").onclick = openScanner;
   $("scanClose").onclick = closeScanner;
 
@@ -1235,20 +1352,28 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     const files = [...ev.target.files]; ev.target.value = "";
     if (!files.length) return;
     const msg = $("formMsg");
-    let added = 0, dup = 0, skipped = 0, read = 0, lastId = null, check = 0;
+    let added = 0, dup = 0, skipped = 0, read = 0, lastId = null, check = 0, filled = 0, unread = 0, aiErr = "";
+    const useAi = aiReady();
     for (let i = 0; i < files.length; i++) {
-      msg.textContent = `写真を読み取っています…（${i + 1}/${files.length}）`;
+      msg.textContent = `写真を読み取っています…（${i + 1}/${files.length}）` + (useAi ? "　AIで文字も読むので少し時間がかかります" : "");
       try {
-        const { bottoms } = await readPhoto(await loadImage(files[i]));
+        const img = await loadImage(files[i]);
+        let { bottoms } = await readPhoto(img);
+        if (useAi) {
+          const res = await aiRead(toJpeg(img, img.naturalWidth, img.naturalHeight, 2400));
+          if (res && res.error === "bad_pass") { setPass("", sync.remember); showLock(ERR.bad_pass); aiErr = ERR.bad_pass; }
+          else if (res && res.ok && Array.isArray(res.labels)) { const m = mergeAi(res.labels, bottoms); bottoms = m.boxes; unread += m.unread; }
+          else aiErr = ERR[res && res.error] || "AIで読めませんでした";
+        }
         read += bottoms.length;
         for (const b of bottoms) {
           const out = registerBox(b);
-          if (out.row) { added++; lastId = out.row.id; if (needsCheck(out.row)) check++; } else if (out.dup) dup++; else skipped++;
+          if (out.row) { added++; lastId = out.row.id; if (needsCheck(out.row)) check++; } else if (out.filled) filled++; else if (out.dup) dup++; else skipped++;
         }
       } catch (e) { console.warn(e); }
     }
-    if (!read) { msg.textContent = "バーコードを読み取れませんでした。ラベル1〜2枚が大きく写るように撮って、もう一度お試しください。"; return; }
-    msg.textContent = `写真から${added}箱を登録しました` + (dup ? `（登録済み${dup}箱は除外）` : "") + (skipped ? `（${skipped}箱は保存できませんでした）` : "") +
+    if (!read) { msg.textContent = (aiErr ? aiErr + "。" : "") + "ラベルを読み取れませんでした。ラベル1〜2枚が大きく写るように撮って、もう一度お試しください。"; return; }
+    msg.textContent = (aiErr ? aiErr + "。バーコードだけで読みました。" : "") + `写真から${added}箱を登録しました` + (filled ? `（登録済み${filled}箱の空欄を埋めました）` : "") + (dup ? `（登録済み${dup}箱は除外）` : "") + (skipped ? `（${skipped}箱は保存できませんでした）` : "") + (unread ? `（${unread}枚は読み切れませんでした）` : "") +
       (check ? `。うち${check}箱は部位か産地が分からないので「要確認」です` : "") +
       "。写っているのに入っていない箱は、ラベルに近づいて撮り直してください。";
     if (added === 1 && lastId) toast("1箱登録しました", lastId);

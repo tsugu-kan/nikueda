@@ -5,6 +5,8 @@
  * スプレッドシートの「拡張機能 → Apps Script」に、この中身をそのまま貼り付けて使います。
  * 合言葉はこのファイルには書きません。「プロジェクトの設定 → スクリプト プロパティ」に
  * PASSCODE という名前で登録してください。
+ * ラベルをAIで読む場合は、GoogleのAPIキーも同じ場所に GEMINI_API_KEY という名前で登録します
+ * （キーもこのファイルやアプリには書きません）。
  */
 const SHEET_ROWS = "入庫";
 const SHEET_MEMO = "覚え";
@@ -27,11 +29,15 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: "bad_request" }); }
   const gate = checkPass(req && req.pass);
   if (gate) return out(gate);
+  // ラベルの読み取りはシートに触らないので、順番待ちなしで実行
+  if (req.action === "read") {
+    try { return out(readLabels(req)); } catch (err) { console.error(err); return out({ ok: false, error: "ai_error" }); }
+  }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out({ ok: false, error: "busy" });
   try {
-    if (req.action === "check") return out({ ok: true });
-    if (req.action === "sync") return out(sync(req));
+    if (req.action === "check") return out({ ok: true, ai: hasAi() });
+    if (req.action === "sync") { const r = sync(req); r.ai = hasAi(); return out(r); }
     return out({ ok: false, error: "unknown_action" });
   } catch (err) {
     console.error(err);
@@ -143,7 +149,7 @@ function sync(req) {
       return;
     }
     // 別の端末が同じラベルをすでに登録していたら、二重にしない
-    if (inc.serial && data.some((x) => !x.deletedAt && x.serial === inc.serial && x.gtin === inc.gtin)) return;
+    if (inc.serial && data.some((x) => !x.deletedAt && x.serial === inc.serial && (!x.gtin || !inc.gtin || x.gtin === inc.gtin))) return;
     data.push(inc); byId[inc.id] = inc; changed = true;
   });
   (req.deletes || []).forEach((d) => {
@@ -185,4 +191,64 @@ function syncMemo(products, origins) {
     }
   }
   return { products: p, origins: o };
+}
+
+// ===== ラベルをAI（Google Gemini）で読む =====
+// 写真はこのスクリプトからGoogleのAIにだけ送られ、結果を返したら保存しません。
+function hasAi() {
+  return !!PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+}
+const LABEL_PROMPT = [
+  "これは牛肉の箱に貼られた出荷ラベルの写真です。写っているラベルを1枚ずつ読み取ってください。",
+  "各ラベルについて次を答えてください。読めない項目は空文字にしてください。推測で埋めないでください。",
+  "origin: 産地の都道府県（例「愛知県産」なら「愛知県」）。",
+  "part: 部位名（例「黒毛和種 牛 前チマキ」なら「前チマキ」）。",
+  "no: 牛個体識別番号（10桁の数字）。",
+  "kg: 一番大きく印字されている重量の数字（例 4.4）。小さい方の重量ではありません。",
+  "serial: ラベル左下などにある6桁前後のラベル番号。",
+  "proc: 加工年月日（例 26.11.19）。",
+].join("\n");
+function readLabels(req) {
+  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!key) return { ok: false, error: "no_api_key" };
+  const image = String(req.image || "");
+  const mime = /^image\/(jpeg|png|webp)$/.test(req.mime) ? req.mime : "image/jpeg";
+  if (!image || image.length > 8000000 || !/^[A-Za-z0-9+/=]+$/.test(image)) return { ok: false, error: "bad_image" };
+  const model = PropertiesService.getScriptProperties().getProperty("GEMINI_MODEL") || "gemini-2.5-flash-lite";
+  const str = { type: "STRING" };
+  const body = {
+    contents: [{ parts: [{ inline_data: { mime_type: mime, data: image } }, { text: LABEL_PROMPT }] }],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: { labels: { type: "ARRAY", items: { type: "OBJECT", properties: { origin: str, part: str, no: str, kg: { type: "NUMBER" }, serial: str, proc: str } } } },
+        required: ["labels"],
+      },
+    },
+  };
+  const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "post", contentType: "application/json", headers: { "x-goog-api-key": key },
+    payload: JSON.stringify(body), muteHttpExceptions: true,
+  });
+  const code = res.getResponseCode();
+  if (code === 429) return { ok: false, error: "ai_busy" };
+  if (code === 400 || code === 401 || code === 403) { console.error(res.getContentText().slice(0, 500)); return { ok: false, error: "ai_key" }; }
+  if (code !== 200) { console.error(code, res.getContentText().slice(0, 500)); return { ok: false, error: "ai_error" }; }
+  const data = JSON.parse(res.getContentText());
+  const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+  const text = parts.map((p) => p.text || "").join("");
+  let parsed;
+  try { parsed = JSON.parse(text); } catch (err) { return { ok: false, error: "ai_error" }; }
+  const s = (v, n) => String(v === undefined || v === null ? "" : v).slice(0, n);
+  const labels = (parsed.labels || []).slice(0, 20).map((l) => ({
+    origin: s(l.origin, 20).replace(/産$/, ""),
+    part: s(l.part, 30),
+    no: s(l.no, 20).replace(/\D/g, ""),
+    kg: Math.round((Number(l.kg) || 0) * 100) / 100,
+    serial: s(l.serial, 20).replace(/\D/g, "").replace(/^0+/, ""),
+    proc: s(l.proc, 20),
+  }));
+  return { ok: true, labels: labels };
 }
