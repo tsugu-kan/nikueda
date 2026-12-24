@@ -31,7 +31,7 @@ function doPost(e) {
   if (gate) return out(gate);
   // ラベルの読み取りはシートに触らないので、順番待ちなしで実行
   if (req.action === "read") {
-    try { return out(readLabels(req)); } catch (err) { console.error(err); return out({ ok: false, error: "ai_error" }); }
+    try { return out(readLabels(req)); } catch (err) { console.error(err); return out(aiFail(err)); }
   }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out({ ok: false, error: "busy" });
@@ -209,13 +209,51 @@ const LABEL_PROMPT = [
   "serial: 「シリアルNO」やラベル左下などにある6桁前後のラベル番号。",
   "proc: 加工年月日（例 26.11.19）。",
 ].join("\n");
+// 使うモデルの候補（上から順に試します）。スクリプト プロパティの GEMINI_MODEL があればそれを最初に使います
+const AI_MODELS = ["gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-flash-latest"];
+
+function gemini(model, key, body) {
+  return UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "post", contentType: "application/json", headers: { "x-goog-api-key": key },
+    payload: JSON.stringify(body), muteHttpExceptions: true,
+  });
+}
+
+function apiMessage(res) {
+  try { return String(JSON.parse(res.getContentText()).error.message || "").slice(0, 120); } catch (err) { return ""; }
+}
+
+// 例外を、アプリに出せる短い理由にする（キーは含みません）
+function aiFail(err) {
+  const m = String((err && err.message) || err);
+  if (/permission|権限|許可|authoriz/i.test(m)) return { ok: false, error: "ai_perm" };
+  return { ok: false, error: "ai_error", detail: m.slice(0, 120) };
+}
+
+/**
+ * AIの動作確認用。Apps Scriptのエディタ上部の関数の選び欄で「testAi」を選んで「実行」を押します。
+ * 初回は外部サービスへの接続の許可を求められるので、許可してください。結果は下の「実行ログ」に出ます。
+ */
+function testAi() {
+  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!key) { console.log("GEMINI_API_KEY が登録されていません"); return; }
+  const own = PropertiesService.getScriptProperties().getProperty("GEMINI_MODEL");
+  const body = { contents: [{ parts: [{ text: "「OK」とだけ答えてください" }] }] };
+  for (const model of (own ? [own] : []).concat(AI_MODELS.filter((m) => m !== own))) {
+    const res = gemini(model, key, body);
+    const code = res.getResponseCode();
+    console.log(model + " → HTTP " + code + (code === 200 ? "（使えます）" : "：" + apiMessage(res)));
+    if (code === 200) return;
+  }
+}
+
 function readLabels(req) {
   const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   if (!key) return { ok: false, error: "no_api_key" };
   const image = String(req.image || "");
   const mime = /^image\/(jpeg|png|webp)$/.test(req.mime) ? req.mime : "image/jpeg";
   if (!image || image.length > 8000000 || !/^[A-Za-z0-9+/=]+$/.test(image)) return { ok: false, error: "bad_image" };
-  const model = PropertiesService.getScriptProperties().getProperty("GEMINI_MODEL") || "gemini-2.5-flash-lite";
+  const own = PropertiesService.getScriptProperties().getProperty("GEMINI_MODEL");
   const str = { type: "STRING" };
   const body = {
     contents: [{ parts: [{ inline_data: { mime_type: mime, data: image } }, { text: LABEL_PROMPT }] }],
@@ -229,19 +267,24 @@ function readLabels(req) {
       },
     },
   };
-  const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-    method: "post", contentType: "application/json", headers: { "x-goog-api-key": key },
-    payload: JSON.stringify(body), muteHttpExceptions: true,
-  });
-  const code = res.getResponseCode();
+  // モデルが終了・改名されていたら（404）、次の候補で読み直す
+  const models = (own ? [own] : []).concat(AI_MODELS.filter((m) => m !== own));
+  let res, code, model;
+  for (model of models) {
+    res = gemini(model, key, body);
+    code = res.getResponseCode();
+    if (code !== 404) break;
+    console.error("モデルが見つかりません: " + model);
+  }
   if (code === 429) return { ok: false, error: "ai_busy" };
-  if (code === 400 || code === 401 || code === 403) { console.error(res.getContentText().slice(0, 500)); return { ok: false, error: "ai_key" }; }
-  if (code !== 200) { console.error(code, res.getContentText().slice(0, 500)); return { ok: false, error: "ai_error" }; }
+  if (code === 401 || code === 403 || (code === 400 && /API[_ ]?key/i.test(res.getContentText()))) { console.error(res.getContentText().slice(0, 500)); return { ok: false, error: "ai_key", detail: "HTTP " + code }; }
+  if (code !== 200) { console.error(code, res.getContentText().slice(0, 500)); return { ok: false, error: "ai_error", detail: "HTTP " + code + " " + apiMessage(res) }; }
   const data = JSON.parse(res.getContentText());
-  const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+  const cand = (data.candidates || [])[0] || {};
+  const parts = (cand.content || {}).parts || [];
   const text = parts.map((p) => p.text || "").join("");
   let parsed;
-  try { parsed = JSON.parse(text); } catch (err) { return { ok: false, error: "ai_error" }; }
+  try { parsed = JSON.parse(text); } catch (err) { return { ok: false, error: "ai_error", detail: "答えが読めない形でした（" + (cand.finishReason || (data.promptFeedback || {}).blockReason || "空") + "・" + model + "）" }; }
   const s = (v, n) => String(v === undefined || v === null ? "" : v).slice(0, n);
   const labels = (parsed.labels || []).slice(0, 20).map((l) => ({
     origin: s(l.origin, 20).replace(/産$/, ""),

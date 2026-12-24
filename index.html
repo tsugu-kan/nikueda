@@ -699,6 +699,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     ai_busy: "AIが混み合っているか、無料枠の回数を超えました。少し待ってからもう一度どうぞ",
     ai_error: "AIでラベルを読めませんでした。もう一度撮ってください",
     bad_image: "写真を送れませんでした。もう一度撮ってください",
+    ai_perm: "Apps Scriptで外部への接続が許可されていません。エディタで testAi を一度実行して許可し、新しいバージョンでデプロイしてください",
     unknown_action: "スプレッドシート側のApps Scriptが古いままです。新しいCode.gsを貼って、新しいバージョンでデプロイしてください",
   };
   // AIでラベルを読めるか（共有がつながっていて、スプレッドシート側にAPIキーがあり、通信できるとき）
@@ -1173,6 +1174,8 @@ label.ghost { cursor: pointer; border-radius: 6px; }
     ctx.drawImage(src, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.85).split(",")[1] || "";
   }
+  // AIが失敗した理由（サーバーが詳しい理由を返したら、それも添える）
+  const aiMsg = (res) => (ERR[res && res.error] || "AIで読めませんでした") + (res && res.detail ? "（" + String(res.detail).slice(0, 140) + "）" : "");
   async function aiRead(b64) {
     if (!b64) return { ok: false, error: "bad_image" };
     try { return await post({ pass: getPass(), action: "read", image: b64, mime: "image/jpeg" }, 90000); }
@@ -1311,7 +1314,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
       if (done.length) hit();
       let msg = done.join(" ／ ");
       if (dup.length) msg += (msg ? "　" : "") + `登録済み（${dup.join("・")}）は除きました。`;
-      if (!aiOk) msg = (ERR[res && res.error] || "AIで読めませんでした") + "。" + (done.length ? "バーコードだけで" + msg : "ラベルに近づいてもう一度どうぞ。");
+      if (!aiOk) msg = (aiMsg(res)) + "。" + (done.length ? "バーコードだけで" + msg : "ラベルに近づいてもう一度どうぞ。");
       else if (!boxes.length) msg = "ラベルを読み取れませんでした。ラベル1枚が大きく、ぼやけないように写してもう一度どうぞ。";
       else if (unread) msg += `　${unread}枚は読み切れませんでした。近づいて撮り直してください。`;
       setScanStatus(msg + (done.length ? "　次の箱をどうぞ。" : ""));
@@ -1373,7 +1376,7 @@ label.ghost { cursor: pointer; border-radius: 6px; }
           const res = await aiRead(toJpeg(img, img.naturalWidth, img.naturalHeight, 2400));
           if (res && res.error === "bad_pass") { setPass("", sync.remember); showLock(ERR.bad_pass); aiErr = ERR.bad_pass; }
           else if (res && res.ok && Array.isArray(res.labels)) { const m = mergeAi(res.labels, bottoms); bottoms = m.boxes; unread += m.unread; }
-          else aiErr = ERR[res && res.error] || "AIで読めませんでした";
+          else aiErr = aiMsg(res);
         }
         read += bottoms.length;
         for (const b of bottoms) {
